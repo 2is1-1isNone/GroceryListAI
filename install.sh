@@ -2,10 +2,10 @@
 # Usage: ./install.sh <linux-machine-ip> <remote-username>
 set -e
 
-REMOTE_USER="${2:-your_username}"
+REMOTE_USER="${2:-}"
 REMOTE_HOST="${1:-}"
 
-if [ -z "$REMOTE_HOST" ]; then
+if [ -z "$REMOTE_HOST" ] || [ -z "$REMOTE_USER" ]; then
     echo "Usage: ./install.sh <linux-machine-ip> <remote-username>"
     exit 1
 fi
@@ -33,12 +33,12 @@ ssh "$REMOTE" "
 "
 
 echo "==> Installing systemd service..."
-scp groceryai.service "$REMOTE:/tmp/groceryai.service"
+sed "s/<user>/$REMOTE_USER/g" groceryai.service | ssh "$REMOTE" "cat > /tmp/groceryai.service"
 ssh "$REMOTE" "
     sudo mv /tmp/groceryai.service /etc/systemd/system/groceryai.service
     sudo systemctl daemon-reload
     sudo systemctl enable groceryai
-    sudo systemctl start groceryai
+    sudo systemctl restart groceryai
 "
 
 echo ""

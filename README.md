@@ -50,16 +50,18 @@ Edit `ShoppingTemplate.md` to match your store's layout. Section headers use `=S
 
 ### 4. Install to a Linux server
 
+In `config.env`, set the two paths to `/home/<remote-username>/groceryai/...`, then run:
+
 ```bash
-./install.sh <server-ip>
+./install.sh <server-ip> <remote-username>
 ```
 
 This will:
 - Copy project files to the server via SCP
 - Set up a Python virtualenv and install dependencies
-- Install and start a systemd service (`groceryai`)
+- Fill the username into `groceryai.service`, then install and (re)start it
 
-The install script takes the remote username as a second argument (defaults to `your_username` if omitted).
+The service runs with systemd's default `PATH`. If it cannot find `claude`, set `CLAUDE_BIN` in `config.env` to the full path (`which claude` on the server).
 
 ### 5. Manual install (optional)
 
@@ -68,6 +70,10 @@ python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python bot.py
 ```
+
+## Security
+
+Photos are untrusted input. Claude is started with only the `Read` tool, permission to read just the uploaded image, no MCP servers, and no user or project settings. Keep the passphrase private, since anyone who has it can use your Claude account through the bot.
 
 ## Files
 
